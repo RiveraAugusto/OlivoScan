@@ -41,9 +41,11 @@ Referencia: 34 criterios incorporados al SRS 1.1. Las comprobaciones automática
 
 ## Estado de ejecución
 
-- 44 pruebas locales: contratos, procesamiento real de imágenes, límites HTTP y PostgreSQL/PGlite.
+- 57 pruebas locales: contratos, procesamiento real de imágenes, límites HTTP, PostgreSQL/PGlite, transporte firmado de Cloudinary y diagnóstico de conexiones.
 - Compilación de producción y ESLint.
 - Auditoría npm tras actualizar Next.js y dependencias.
 - Pruebas de interfaz en GitHub Actions para Chromium y WebKit sobre Linux, anchos 360/390/768/1024/1440. El workflow conserva resultados, versiones y capturas. El entorno local impide arrancar los procesos de navegador; la evidencia de ejecución está en los checks de la rama. WebKit sobre Linux no acredita Safari en macOS/iOS.
-- No se han aplicado migraciones a producción ni ejecutado llamadas de diagnóstico con claves reales durante esta implementación.
+- Verificación del proyecto real en el editor SQL de Supabase el 30 de noviembre de 2026: tablas de la primera etapa y respaldo privado presentes; 5 usuarios, 5 análisis, 6 notificaciones y 5 fichas conservados. Los campos originales coinciden con el respaldo salvo `imagen_url` en los 5 análisis, que ahora contienen referencias privadas. Las 5 referencias tienen `imagen_privada`, identificador y URI privada coherentes. Esta comprobación no acredita la invalidación de las antiguas URLs en la CDN.
+- Prueba real del 30 de noviembre de 2026 desde la aplicación local: creación de parcela técnica, procesamiento de `public/images/hoja_sana.png`, inferencia con `gemini-3.5-flash-lite`, almacenamiento autenticado de Cloudinary y persistencia en Supabase completados. La imagen privada se cargó a 1024 × 1024 y las observaciones del agricultor se guardaron. La muestra está identificada expresamente como prueba técnica; no representa una parcela de campo ni valida la exactitud del modelo.
+- La ejecución de comandos en el entorno del asistente sigue limitada por resolución DNS y `listen EPERM`; las comprobaciones de proveedores anteriores se realizaron mediante la aplicación iniciada por la usuaria.
 - Las pruebas de campo, cámaras reales, matriz actual/anterior de Chrome/Safari, detalle de síntomas y exactitud del modelo siguen pendientes. La segunda etapa no se implementó.

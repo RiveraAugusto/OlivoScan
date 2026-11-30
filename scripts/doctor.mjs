@@ -2,8 +2,23 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { inspectConfiguration } from '../lib/configuration.mjs'
+import { pingCloudinary } from '../lib/server/cloudinary-transport.mjs'
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url))
+
+function connectionFailureMessage(error) {
+  const code = error?.cause?.code || error?.code
+  if (['ENOTFOUND', 'EAI_AGAIN'].includes(code)) {
+    return 'No se pudo resolver el servidor (DNS). Revise la conexión de red y el DNS; las credenciales no pudieron validarse.'
+  }
+  if (
+    ['TimeoutError', 'AbortError'].includes(error?.name) ||
+    ['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT'].includes(code)
+  ) {
+    return 'Se agotó el tiempo de conexión. Revise la red, el proxy y la disponibilidad del servicio; las credenciales no pudieron validarse.'
+  }
+  return 'No se pudo conectar. Revise las credenciales, el servicio y la red.'
+}
 
 export function loadProjectEnvironment(development = false) {
   const require = createRequire(import.meta.url)
@@ -14,8 +29,6 @@ export function loadProjectEnvironment(development = false) {
 
 export async function checkServices(values) {
   const { createClient } = await import('@supabase/supabase-js')
-  const require = createRequire(import.meta.url)
-  const cloudinary = require('cloudinary').v2
   const timedFetch = (url, options = {}) =>
     fetch(url, {
       ...options,
@@ -63,13 +76,7 @@ export async function checkServices(values) {
     [
       'Cloudinary: almacenamiento privado',
       async () => {
-        cloudinary.config({
-          cloud_name: values.CLOUDINARY_CLOUD_NAME,
-          api_key: values.CLOUDINARY_API_KEY,
-          api_secret: values.CLOUDINARY_API_SECRET,
-          secure: true,
-        })
-        const response = await cloudinary.api.ping({ timeout: 12000 })
+        const response = await pingCloudinary(values)
         return response.status === 'ok' ? null : 'Cloudinary no confirmó la conexión.'
       },
     ],
@@ -93,11 +100,11 @@ export async function checkServices(values) {
       try {
         const message = await check()
         return { service, ok: !message, message }
-      } catch {
+      } catch (error) {
         return {
           service,
           ok: false,
-          message: 'No se pudo conectar. Revise las credenciales, el servicio y la red.',
+          message: connectionFailureMessage(error),
         }
       }
     }),

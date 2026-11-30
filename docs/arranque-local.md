@@ -30,6 +30,8 @@ La clave de servidor de Supabase debe ser distinta de la pública y mantenerse e
 npm run doctor
 ```
 
+Las peticiones de Cloudinary utilizan HTTPS mediante `fetch`, manteniendo la firma oficial del SDK para las cargas privadas y la compatibilidad con el proxy del entorno local.
+
 El diagnóstico comprueba el acceso de Supabase y las tablas/columnas de la primera etapa, la conexión con Cloudinary y la disponibilidad del modelo Gemini. No genera inferencias, no carga fotos y no cambia el esquema. No imprime credenciales ni cuerpos de error de los proveedores.
 
 `npm run doctor -- --configuration-only` revisa únicamente los valores locales. Una configuración presente no garantiza que las claves o el esquema sean válidos; el chequeo completo sí intenta conectar con los servicios.
@@ -49,6 +51,8 @@ El estado de carga de perfiles permite volver a intentar después de un error de
 `npm run dev` utiliza Webpack y sondeo de archivos para evitar el fallo de FSEvents observado en este Mac. `npm run build` también utiliza Webpack. El lanzador normal compila y ejecuta la versión de producción, sin vigilancia de archivos.
 
 Si las comprobaciones terminan por tiempo de espera del proxy, primero hay que restablecer el acceso de red a Supabase, `api.cloudinary.com` y `generativelanguage.googleapis.com`. Ese fallo no permite concluir que las credenciales sean inválidas. La presencia de `.env.local` por sí sola no valida los proveedores.
+
+El diagnóstico distingue errores DNS y tiempos de espera de las respuestas de los proveedores. Si indica que no pudo resolver el servidor, las credenciales siguen sin validar: comprobar la conexión y la resolución DNS antes de cambiarlas.
 
 ## Revisión y conservación
 

@@ -5,7 +5,8 @@
 import { createClient } from '@supabase/supabase-js'
 import { v2 as cloudinary } from 'cloudinary'
 import sharp from 'sharp'
-import { randomUUID } from 'node:crypto'
+import { randomUUID, createHash } from 'node:crypto'
+import { cloudinaryResource, signedCloudinaryRequest } from '../lib/server/cloudinary-transport.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 const apply = process.argv.includes('--apply'),
@@ -113,10 +114,7 @@ while (true) {
       if (record && record.oldId !== oldId)
         throw new Error('El origen cambió; revise el diario local.')
       if (!record) {
-        const resource = await cloudinary.api.resource(oldId, {
-          resource_type: 'image',
-          type: 'upload',
-        })
+        const resource = await cloudinaryResource(process.env, oldId, 'upload')
         const original = new URL(resource.secure_url)
         if (
           original.hostname !== 'res.cloudinary.com' ||
@@ -130,35 +128,66 @@ while (true) {
         }).metadata()
         if (!['jpeg', 'png', 'webp'].includes(metadata.format) || metadata.pages > 1)
           throw new Error('Formato original no admitido.')
+        // Preserve the exact original privately before retiring its public URL.
+        const backup = await signedCloudinaryRequest(
+          cloudinary,
+          'upload',
+          {
+            type: 'authenticated',
+            public_id: 'olivoscan/respaldo-originales/' + randomUUID(),
+            overwrite: false,
+          },
+          bytes,
+          'image/' + metadata.format,
+        )
+        if (backup.type !== 'authenticated') throw new Error('No se confirmó el respaldo privado.')
+        const originalHash = createHash('sha256').update(bytes).digest('hex')
+        const backupUrl = cloudinary.utils.private_download_url(backup.public_id, backup.format, {
+          resource_type: 'image',
+          type: 'authenticated',
+          expires_at: Math.floor(Date.now() / 1000) + 120,
+        })
+        const backupBytes = await boundedDownload(backupUrl)
+        if (createHash('sha256').update(backupBytes).digest('hex') !== originalHash)
+          throw new Error('El respaldo no coincide con el original. Se conserva la copia pública.')
         const processed = await sharp(bytes, { limitInputPixels: 24000000 })
           .rotate()
           .resize({ width: 2048, height: 2048, fit: 'inside', withoutEnlargement: true })
           .flatten({ background: '#ffffff' })
           .jpeg({ quality: 95 })
           .toBuffer()
-        const uploaded = await cloudinary.uploader.upload(
-          'data:image/jpeg;base64,' + processed.toString('base64'),
+        const uploaded = await signedCloudinaryRequest(
+          cloudinary,
+          'upload',
           {
             type: 'authenticated',
-            resource_type: 'image',
             public_id: 'olivoscan/privadas/' + randomUUID(),
             overwrite: false,
           },
+          processed,
         )
         if (uploaded.type !== 'authenticated')
           throw new Error('No se confirmó el almacenamiento privado.')
-        record = { oldId, newId: uploaded.public_id, originalRemoved: false }
+        record = {
+          oldId,
+          newId: uploaded.public_id,
+          originalBackupId: backup.public_id,
+          originalFormat: backup.format,
+          originalSha256: originalHash,
+          originalRemoved: false,
+        }
         journal[analysis.id] = record
         await checkpoint()
       }
-      const verified = await cloudinary.api.resource(record.newId, {
-        resource_type: 'image',
-        type: 'authenticated',
-      })
+      const verified = await cloudinaryResource(process.env, record.newId, 'authenticated')
       if (verified.type !== 'authenticated') throw new Error('No se confirmó el recurso privado.')
       if (!record.originalRemoved) {
-        const removal = await cloudinary.uploader.destroy(record.oldId, {
-          resource_type: 'image',
+        if (!record.originalBackupId || !record.originalSha256)
+          throw new Error(
+            'Falta el respaldo original; revisar el diario antes de retirar la copia pública.',
+          )
+        const removal = await signedCloudinaryRequest(cloudinary, 'destroy', {
+          public_id: record.oldId,
           type: 'upload',
           invalidate: true,
         })
