@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "db:prepare": "node scripts/preparar-migracion.mjs",
     "dev": "node scripts/dev.mjs",
     "build": "next build --webpack",
     "start": "next start",

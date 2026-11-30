@@ -12,6 +12,22 @@ Esta rama no aplica cambios a producción ni activa despliegues automáticos. El
 6. Migrar y verificar todas las imágenes históricas antes de considerar cumplida la privacidad. La aplicación bloquea la visualización y publicación de imágenes históricas todavía públicas; este bloqueo no retira por sí mismo una URL pública que alguien ya conozca.
 7. Completar las pruebas de cámara, campo y revisión de detalle de imágenes. Revisar el resultado con el equipo antes de autorizar merge o puesta en producción.
 
+## Operación preparada para una instalación existente
+
+Para una base que conserva únicamente las cuatro tablas de la migración inicial, preparar el SQL con:
+
+```bash
+npm run db:prepare
+```
+
+Este comando genera `supabase/operaciones-locales/primera-etapa-con-respaldo.sql`; no conecta ni modifica la base. En el editor SQL del proyecto elegido, ejecutar el archivo completo una sola vez. No volver a ejecutar la migración inicial.
+
+La operación bloquea temporalmente las escrituras de las cuatro tablas, crea una copia lógica en el esquema privado `olivoscan_respaldo_20261130`, conserva metadatos de columnas, restricciones, índices, políticas, funciones, triggers y permisos, y aplica la migración original de la primera etapa. Antes de confirmar, compara todos los campos originales y los recuentos de las cuatro tablas. No concede acceso al respaldo a `anon`, `authenticated` ni `service_role`.
+
+Esta copia lógica está en la misma base y no sustituye un respaldo externo para recuperación ante pérdida del servicio. No contiene una copia de Supabase Auth ni de los archivos de Cloudinary; esta operación no los modifica.
+
+El SQL se detiene si detecta la primera etapa o un respaldo existente. Si el editor informa un error, ejecutar `ROLLBACK;` antes de corregirlo y revisar el estado. No borrar tablas ni omitir las comprobaciones para forzar la migración. Una ejecución correcta devuelve los recuentos conservados. Luego ejecutar `npm run doctor` y `npm run launch` desde Terminal.
+
 ## Credenciales
 
 Solo `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` llegan al navegador. `SUPABASE_SERVICE_ROLE_KEY`, claves de Cloudinary y `GEMINI_API_KEY` son exclusivas del servidor. No copiarlas al repositorio ni a informes. El análisis necesita el rol de servicio para conservar inmutable el diagnóstico de IA; las lecturas normales usan el token del usuario y RLS.
