@@ -269,7 +269,8 @@ test('un fallo del perfil ofrece reintento en lugar de una carga sin fin', async
   await page.goto('/perfil')
   await expect(
     page.getByRole('alert').filter({ hasText: 'No se pudo cargar su perfil' }),
-  ).toBeVisible()
+    // Supabase reintenta los 503 con pausas de 1, 2 y 4 segundos.
+  ).toBeVisible({ timeout: 15000 })
   await expect(page.getByText('No mostrar detalles internos')).toHaveCount(0)
   failed = false
   await page.getByRole('button', { name: 'Volver a cargar perfil', exact: true }).click()
