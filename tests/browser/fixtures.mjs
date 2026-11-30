@@ -27,7 +27,7 @@ export const sample = {
 }
 export const test = base.extend({
   setup: async ({ page }, provide) => {
-    async function setup(role = 'agricultor') {
+    async function setup(role = 'agricultor', { reviewed = false } = {}) {
       const uid =
         role === 'agronomo'
           ? agronomo
@@ -78,20 +78,34 @@ export const test = base.extend({
             archivada: false,
           },
         ],
-        requests = ['agronomo', 'admin'].includes(role)
-          ? [
-              {
-                id: requestId,
-                analisis_id: id,
-                propietario_id: owner,
-                agronomo_id: role === 'agronomo' ? agronomo : null,
-                estado: 'pendiente',
-                creado_en: sample.creado_en,
-                actualizado_en: sample.creado_en,
-                revisiones: [],
-              },
-            ]
-          : [],
+        requests =
+          reviewed || ['agronomo', 'admin'].includes(role)
+            ? [
+                {
+                  id: requestId,
+                  analisis_id: id,
+                  propietario_id: owner,
+                  agronomo_id: reviewed || role === 'agronomo' ? agronomo : null,
+                  estado: reviewed ? 'revisada' : 'pendiente',
+                  creado_en: sample.creado_en,
+                  actualizado_en: sample.creado_en,
+                  revisiones: reviewed
+                    ? [
+                        {
+                          id: '60000000-0000-4000-8000-000000000001',
+                          autor_nombre: 'Especialista Campo',
+                          version: 1,
+                          revision_anterior_id: null,
+                          creado_en: sample.creado_en,
+                          conclusion: 'no_concluyente',
+                          observaciones: 'La revisión profesional se conserva.',
+                          plaga_corregida: null,
+                        },
+                      ]
+                    : [],
+                },
+              ]
+            : [],
         links = [],
         notes = '',
         farmerCorrection = null,

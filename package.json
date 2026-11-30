@@ -3,15 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/dev.mjs",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "test:db": "vitest run tests/database.test.mjs",
     "test:e2e": "playwright test",
     "format": "prettier --write app components hooks lib tests scripts *.mjs *.json docs .github",
-    "format:check": "prettier --check app components hooks lib tests scripts *.mjs *.json docs .github"
+    "format:check": "prettier --check app components hooks lib tests scripts *.mjs *.json docs .github",
+    "launch": "node scripts/launch.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.106.1",

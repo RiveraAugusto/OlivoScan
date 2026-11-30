@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import NotificationBell from './NotificationBell'
-import { Modal, Loading, Notice } from './kit'
+import { Modal, Loading, Notice, Button } from './kit'
 const primary = [
   ['/dashboard', 'Panel', LayoutDashboard],
   ['/analisis', 'Analizar', ScanLine],
@@ -45,7 +45,7 @@ export function Brand() {
 export default function AppShell({ children }) {
   const path = usePathname(),
     router = useRouter(),
-    { objUsuario, objPerfil, cargando, cerrarSesion } = useAuth()
+    { objUsuario, objPerfil, cargando, cerrarSesion, errorPerfil, obtenerPerfil } = useAuth()
   const [menu, setMenu] = useState(false),
     [error, setError] = useState(null)
   const publicPage = path === '/' || path === '/login' || path.startsWith('/analisis/compartido')
@@ -165,7 +165,18 @@ export default function AppShell({ children }) {
             <Notice type="error">{error}</Notice>
           </div>
         )}
-        <main id="contenido">{children}</main>
+        <main id="contenido">
+          {errorPerfil ? (
+            <div className="page stack">
+              <Notice type="error">{errorPerfil}</Notice>
+              <Button variant="secondary" onClick={() => obtenerPerfil()}>
+                Volver a cargar perfil
+              </Button>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
         <footer className="app-footer">
           Apoyo preliminar al diagnóstico. Las decisiones requieren revisión agronómica.
         </footer>

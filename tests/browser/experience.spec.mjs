@@ -235,3 +235,43 @@ test('fallo de red conserva foto y permite reintentar sin afirmar guardado', asy
   await page.getByRole('button', { name: 'Analizar y guardar muestra' }).click()
   await expect(page).toHaveURL('/analisis/' + id)
 })
+
+test('el propietario revoca un acceso ya revisado sin borrar la conclusión', async ({
+  page,
+  setup,
+}) => {
+  await setup('agricultor', { reviewed: true })
+  await page.goto('/revisiones')
+  await expect(page.getByText('Versión 1', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Revocar acceso del especialista', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Revocar acceso del especialista' })
+  await dialog.getByRole('button', { name: 'Confirmar revocación', exact: true }).click()
+  await expect(
+    page.getByText('Acceso del especialista revocado. Las revisiones se conservan.', {
+      exact: true,
+    }),
+  ).toBeVisible()
+  await expect(page.getByText('Cancelada', { exact: true })).toBeVisible()
+  await expect(page.getByText('Versión 1', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver muestra y diagnóstico' })).toBeVisible()
+})
+test('un fallo del perfil ofrece reintento en lugar de una carga sin fin', async ({
+  page,
+  setup,
+}) => {
+  await setup()
+  let failed = true
+  await page.route('https://olivoscan-test.supabase.co/rest/v1/usuarios*', async (route) => {
+    if (failed)
+      return route.fulfill({ status: 503, json: { message: 'No mostrar detalles internos' } })
+    return route.fallback()
+  })
+  await page.goto('/perfil')
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'No se pudo cargar su perfil' }),
+  ).toBeVisible()
+  await expect(page.getByText('No mostrar detalles internos')).toHaveCount(0)
+  failed = false
+  await page.getByRole('button', { name: 'Volver a cargar perfil', exact: true }).click()
+  await expect(page.getByLabel('Nombre completo', { exact: true })).toBeVisible()
+})

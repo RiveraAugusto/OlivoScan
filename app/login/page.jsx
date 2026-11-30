@@ -14,6 +14,7 @@ function Login() {
   const mode = auth.recuperando ? 'password' : choice
   async function submit(event) {
     event.preventDefault()
+    if (!auth.configurado) return
     setBusy(true)
     setError(null)
     setMessage(null)
@@ -65,6 +66,11 @@ function Login() {
         description="Sus fotografías y diagnósticos son privados."
       />
       <div className="panel stack">
+        {!auth.configurado && (
+          <Notice type="error">
+            El acceso está pendiente de configuración. Contacte al administrador para habilitarlo.
+          </Notice>
+        )}
         {error && <Notice type="error">{error}</Notice>}
         {message && <Notice type="success">{message}</Notice>}
         <form className="stack" onSubmit={submit}>
@@ -100,7 +106,7 @@ function Login() {
               {mode !== 'login' && <span className="muted">Utilice al menos 8 caracteres.</span>}
             </label>
           )}
-          <Button disabled={busy}>
+          <Button disabled={busy || !auth.configurado}>
             {busy
               ? 'Procesando…'
               : mode === 'signup'

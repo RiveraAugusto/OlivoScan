@@ -1,7 +1,9 @@
 'use client'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { supabase, supabaseConfigurado } from '@/lib/supabase'
 const Context = createContext({})
+const configurationError =
+  'El servicio de acceso está pendiente de configuración. Contacte al administrador.'
 function authMessage(error) {
   const text = (error?.message || '').toLowerCase()
   if (text.includes('email not confirmed')) return 'Confirme su correo antes de iniciar sesión.'
@@ -15,32 +17,55 @@ export function AuthProvider({ children }) {
   const [objUsuario, setUsuario] = useState(null),
     [objPerfil, setPerfil] = useState(null),
     [cargando, setCargando] = useState(true),
-    [recuperando, setRecuperando] = useState(false)
-  const current = useRef(null)
+    [recuperando, setRecuperando] = useState(false),
+    [errorPerfil, setErrorPerfil] = useState(null)
+  const current = useRef(null),
+    profileRequest = useRef(0)
   async function obtenerPerfil(id = current.current) {
-    if (!id) return
-    const { data, error } = await supabase
-      .from('usuarios')
-      .select('id,nombre,zona_geografica,rol,gestionar_catalogo')
-      .eq('id', id)
-      .single()
-    if (current.current === id) setPerfil(error ? null : data)
+    if (!id || !supabaseConfigurado) return
+    const request = ++profileRequest.current
+    setErrorPerfil(null)
+    try {
+      const { data, error } = await supabase
+        .from('usuarios')
+        .select('id,nombre,zona_geografica,rol,gestionar_catalogo')
+        .eq('id', id)
+        .single()
+      if (current.current !== id || request !== profileRequest.current) return
+      setPerfil(error ? null : data)
+      if (error)
+        setErrorPerfil(
+          'No se pudo cargar su perfil. Revise su conexión o contacte al administrador.',
+        )
+    } catch {
+      if (current.current === id && request === profileRequest.current)
+        setErrorPerfil('No se pudo conectar para cargar su perfil. Vuelva a intentarlo.')
+    }
   }
   useEffect(() => {
     let alive = true
     function receive(event, session) {
       if (!alive) return
       const id = session?.user?.id || null
-      if (current.current !== id) setPerfil(null)
+      if (current.current !== id) {
+        setPerfil(null)
+        setErrorPerfil(null)
+      }
       current.current = id
       setUsuario(session?.user || null)
       setCargando(false)
       if (event === 'PASSWORD_RECOVERY') setRecuperando(true)
-      // Do not await a second Auth operation inside Supabase's auth-state callback.
       if (id)
         queueMicrotask(() => {
           if (alive) obtenerPerfil(id)
         })
+    }
+    if (!supabaseConfigurado) {
+      queueMicrotask(() => receive('INITIAL_SESSION', null))
+      return () => {
+        alive = false
+        current.current = null
+      }
     }
     const {
       data: { subscription },
@@ -55,15 +80,20 @@ export function AuthProvider({ children }) {
       subscription.unsubscribe()
     }
   }, [])
-  async function checked(promise) {
-    const { data, error } = await promise
-    if (error) throw new Error(authMessage(error))
-    return data
+  async function checked(operation) {
+    if (!supabaseConfigurado) throw new Error(configurationError)
+    try {
+      const { data, error } = await operation()
+      if (error) throw error
+      return data
+    } catch (error) {
+      throw new Error(authMessage(error))
+    }
   }
   const iniciarSesion = (email, password) =>
-    checked(supabase.auth.signInWithPassword({ email, password }))
+    checked(() => supabase.auth.signInWithPassword({ email, password }))
   const registrarse = (email, password, nombre, zona_geografica) =>
-    checked(
+    checked(() =>
       supabase.auth.signUp({
         email,
         password,
@@ -74,14 +104,15 @@ export function AuthProvider({ children }) {
       }),
     )
   async function cerrarSesion() {
-    await checked(supabase.auth.signOut({ scope: 'local' }))
+    await checked(() => supabase.auth.signOut({ scope: 'local' }))
     current.current = null
     setUsuario(null)
     setPerfil(null)
+    setErrorPerfil(null)
     setRecuperando(false)
   }
   async function actualizarPerfil(nombre, zona_geografica) {
-    const data = await checked(
+    const data = await checked(() =>
       supabase
         .from('usuarios')
         .update({ nombre, zona_geografica })
@@ -93,11 +124,11 @@ export function AuthProvider({ children }) {
     return data
   }
   async function cambiarContrasena(password) {
-    await checked(supabase.auth.updateUser({ password }))
+    await checked(() => supabase.auth.updateUser({ password }))
     setRecuperando(false)
   }
   const recuperarContrasena = (email) =>
-    checked(
+    checked(() =>
       supabase.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + '/login?recovery=true',
       }),
@@ -109,6 +140,8 @@ export function AuthProvider({ children }) {
         objPerfil,
         cargando,
         recuperando,
+        errorPerfil,
+        configurado: supabaseConfigurado,
         iniciarSesion,
         registrarse,
         cerrarSesion,

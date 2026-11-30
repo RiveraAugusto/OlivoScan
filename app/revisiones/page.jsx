@@ -87,7 +87,8 @@ export default function Page() {
   const [edit, setEdit] = useState(null),
     [error, setError] = useState(null),
     [message, setMessage] = useState(null),
-    [busy, setBusy] = useState(false)
+    [busy, setBusy] = useState(false),
+    [revoke, setRevoke] = useState(null)
   async function action(body, text) {
     setBusy(true)
     setError(null)
@@ -95,8 +96,10 @@ export default function Page() {
       await api('/api/revisiones', { method: 'PATCH', body })
       setMessage(text)
       resource.reload()
+      return true
     } catch (e) {
       setError(e.message)
+      return false
     } finally {
       setBusy(false)
     }
@@ -135,7 +138,7 @@ export default function Page() {
                 </p>
                 <p>{s.agronomo_id ? 'Especialista asignado' : 'A la espera de asignación'}</p>
                 <div className="actions">
-                  {(owner || specialist) && s.estado !== 'cancelada' && (
+                  {(owner || (specialist && s.estado !== 'cancelada')) && (
                     <Link className="btn btn-secondary" href={'/analisis/' + s.analisis_id}>
                       Ver muestra y diagnóstico
                     </Link>
@@ -165,6 +168,18 @@ export default function Page() {
                         Cancelar solicitud
                       </Button>
                     )}
+                  {(owner || objPerfil?.rol === 'admin') && s.estado === 'revisada' && (
+                    <Button
+                      variant="danger"
+                      disabled={busy}
+                      onClick={() => {
+                        setError(null)
+                        setRevoke(s)
+                      }}
+                    >
+                      Revocar acceso del especialista
+                    </Button>
+                  )}
                 </div>
                 {objPerfil?.rol === 'admin' && ['pendiente', 'en_revision'].includes(s.estado) && (
                   <form
@@ -216,6 +231,34 @@ export default function Page() {
           </Empty>
         </div>
       )}
+      <Modal
+        open={!!revoke}
+        onClose={() => setRevoke(null)}
+        title="Revocar acceso del especialista"
+      >
+        <div className="stack">
+          {error && <Notice type="error">{error}</Notice>}
+          <p>
+            El especialista dejará de acceder a esta solicitud y no podrá emitir nuevas versiones.
+            El diagnóstico y las revisiones emitidas se conservarán.
+          </p>
+          <Button
+            variant="danger"
+            disabled={busy}
+            onClick={async () => {
+              if (
+                await action(
+                  { id: revoke.id, accion: 'cancelar' },
+                  'Acceso del especialista revocado. Las revisiones se conservan.',
+                )
+              )
+                setRevoke(null)
+            }}
+          >
+            Confirmar revocación
+          </Button>
+        </div>
+      </Modal>
       <Modal open={!!edit} onClose={() => setEdit(null)} title="Emitir revisión agronómica">
         {edit && (
           <EmitForm

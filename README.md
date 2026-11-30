@@ -29,6 +29,20 @@ npm run dev
 
 Abrir http://localhost:3000. El proyecto utiliza Next.js/React, Supabase, Gemini, Cloudinary y jsPDF.
 
+## Arranque comprobado
+
+Con las credenciales del entorno de revisión en `.env.local`:
+
+```bash
+npm run launch
+```
+
+En macOS puede abrir `Iniciar-OlivoScan.command`. El lanzador verifica los servicios, compila la rama actual y abre el navegador. No modifica el esquema ni datos remotos.
+
+Para revisar solo la configuración: `npm run doctor`. Para abrir únicamente la interfaz sin simular el backend: `npm run launch -- --interface-only`.
+
+Ver [la guía de arranque local](docs/arranque-local.md).
+
 ## Verificación
 
 ```bash
