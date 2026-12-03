@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import CatalogImage from '@/components/ui/CatalogImage'
+import CatalogoFichaPlaga from '@/components/catalogo/CatalogoFichaPlaga'
 import { CATALOG_IMAGES } from '@/lib/catalog-images'
 import { useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
@@ -173,42 +173,14 @@ export default function Page() {
       ) : rows.length ? (
         <div className="grid-cards">
           {rows.map((p) => (
-            <article key={p.id} className="panel stack catalog-card">
-              <CatalogImage
-                key={p.imagen_referencia_url}
-                src={p.imagen_referencia_url}
-                name={p.nombre}
-              />
-              <h2>{p.nombre}</h2>
-              <p>{p.descripcion}</p>
-              <h3>Síntomas a observar</h3>
-              <p className="prewrap">{p.sintomas}</p>
-              <details>
-                <summary>Ver condiciones y orientaciones</summary>
-                <div className="stack">
-                  <h3>Condiciones favorables</h3>
-                  <p>{p.condiciones}</p>
-                  <h3>Orientación cultural y biológica</h3>
-                  <p>{p.tratamiento_organico}</p>
-                  <h3>Consideraciones de manejo químico</h3>
-                  <p>{p.tratamiento_quimico}</p>
-                  <p className="muted">
-                    Meses de referencia: {(p.meses_riesgo || []).join(', ') || 'No indicados'}. No
-                    constituyen una alerta meteorológica local.
-                  </p>
-                </div>
-              </details>
-              {canEdit && (
-                <div className="actions">
-                  <Button variant="secondary" onClick={() => setEdit(p)}>
-                    Editar ficha
-                  </Button>
-                  <Button variant="danger" onClick={() => setRemove(p)}>
-                    Eliminar ficha
-                  </Button>
-                </div>
-              )}
-            </article>
+            <CatalogoFichaPlaga
+              key={p.id}
+              plaga={p}
+              currentMonth={month}
+              canEdit={canEdit}
+              onEdit={setEdit}
+              onRemove={setRemove}
+            />
           ))}
         </div>
       ) : (
