@@ -6,7 +6,7 @@ if ! command -v node >/dev/null 2>&1; then
   read -k 1 "?Pulsa una tecla para cerrar."
   exit 1
 fi
-node scripts/launch.mjs
+node scripts/launch.mjs "$@"
 olivoscan_launch_exit_code=$?
 if [ "$olivoscan_launch_exit_code" -ne 0 ] && [ "$olivoscan_launch_exit_code" -ne 130 ]; then
   read -k 1 "?Revisa el mensaje anterior. Pulsa una tecla para cerrar."
