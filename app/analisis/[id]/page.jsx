@@ -82,6 +82,9 @@ export default function Page({ params }) {
       {error && <Notice type="error">{error}</Notice>}
       {message && <Notice type="success">{message}</Notice>}
       <div className="actions">
+        <ActionLink href="/analisis" variant="secondary">
+          ← Analizar otra imagen
+        </ActionLink>
         <StatusTag state={estadoRevision(a)} />
         <ActionLink href="/historial" variant="secondary">
           Volver al historial
@@ -115,7 +118,11 @@ export default function Page({ params }) {
             )}
           </section>
           <section className="panel stack">
-            <h2>Mis observaciones</h2>
+            <h2>Retroalimentación y notas de campo</h2>
+            <p>
+              Registre lo que observa en el cultivo. Su aporte permanece separado de la evaluación
+              profesional.
+            </p>
             <form
               key={a.notas + '|' + a.plaga_corregida}
               className="stack"

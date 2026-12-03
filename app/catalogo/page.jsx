@@ -1,4 +1,7 @@
 'use client'
+import Link from 'next/link'
+import CatalogImage from '@/components/ui/CatalogImage'
+import { CATALOG_IMAGES } from '@/lib/catalog-images'
 import { useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { useResource } from '@/hooks/useResource'
@@ -23,9 +26,7 @@ function Editor({ initial, onSave }) {
     try {
       await onSave({
         ...Object.fromEntries(Object.keys(fields).map((k) => [k, f.get(k)])),
-        imagen_referencia_url: initial.imagen_referencia_url?.startsWith('/images/')
-          ? initial.imagen_referencia_url
-          : null,
+        imagen_referencia_url: f.get('imagen') || null,
         meses_riesgo: (f.get('meses') || '')
           .split(',')
           .map((s) => s.trim())
@@ -62,6 +63,17 @@ function Editor({ initial, onSave }) {
           )}
         </label>
       ))}
+      <label htmlFor="catalog-image">
+        Imagen de referencia
+        <select id="catalog-image" name="imagen" defaultValue={initial.imagen_referencia_url || ''}>
+          <option value="">Sin imagen</option>
+          {CATALOG_IMAGES.map((image) => (
+            <option key={image.src} value={image.src}>
+              {image.name}
+            </option>
+          ))}
+        </select>
+      </label>
       <label htmlFor="catalog-months">
         Meses de riesgo (separados por comas)
         <input
@@ -122,6 +134,9 @@ export default function Page() {
         description="Material de consulta. Los periodos de riesgo requieren interpretación local y las opciones de manejo deben revisarse con un especialista."
         action={canEdit && <Button onClick={() => setEdit({})}>Crear ficha</Button>}
       />
+      <Link className="btn btn-secondary" href="/ejemplos">
+        Ver ejemplos de presentación del diagnóstico
+      </Link>
       <Notice>
         Las fichas existentes son información de referencia. Verifique la autorización vigente del
         producto, su etiqueta y la recomendación profesional antes de cualquier aplicación.
@@ -158,7 +173,12 @@ export default function Page() {
       ) : rows.length ? (
         <div className="grid-cards">
           {rows.map((p) => (
-            <article key={p.id} className="panel stack">
+            <article key={p.id} className="panel stack catalog-card">
+              <CatalogImage
+                key={p.imagen_referencia_url}
+                src={p.imagen_referencia_url}
+                name={p.nombre}
+              />
               <h2>{p.nombre}</h2>
               <p>{p.descripcion}</p>
               <h3>Síntomas a observar</h3>

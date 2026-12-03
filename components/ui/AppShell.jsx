@@ -48,7 +48,11 @@ export default function AppShell({ children }) {
     { objUsuario, objPerfil, cargando, cerrarSesion, errorPerfil, obtenerPerfil } = useAuth()
   const [menu, setMenu] = useState(false),
     [error, setError] = useState(null)
-  const publicPage = path === '/' || path === '/login' || path.startsWith('/analisis/compartido')
+  const publicPage =
+    path === '/' ||
+    path === '/login' ||
+    path === '/ejemplos' ||
+    path.startsWith('/analisis/compartido')
   useEffect(() => {
     if (!publicPage && !cargando && !objUsuario)
       router.replace('/login?next=' + encodeURIComponent(path))
@@ -89,9 +93,14 @@ export default function AppShell({ children }) {
         </a>
         <header className="public-header">
           <Brand />
-          <Link className="btn btn-secondary" href={objUsuario ? '/dashboard' : '/login'}>
-            {objUsuario ? 'Mi panel' : 'Iniciar sesión'}
-          </Link>
+          <div className="actions">
+            <Link className="btn btn-secondary" href="/ejemplos">
+              Ver ejemplos
+            </Link>
+            <Link className="btn btn-secondary" href={objUsuario ? '/dashboard' : '/login'}>
+              {objUsuario ? 'Mi panel' : 'Iniciar sesión'}
+            </Link>
+          </div>
         </header>
         <main id="contenido">{children}</main>
         <footer className="app-footer">OlivoScan · La Aceitunera · Ilo, Moquegua</footer>
@@ -108,28 +117,9 @@ export default function AppShell({ children }) {
       <a className="skip-link" href="#contenido">
         Ir al contenido
       </a>
-      <aside className="sidebar">
-        <Brand />
-        <nav aria-label="Navegación principal">{nav(primary)}</nav>
-        <nav aria-label="Herramientas">{nav(links.slice(primary.length))}</nav>
-        <div className="stack" style={{ marginTop: 'auto' }}>
-          <p className="muted">
-            La Aceitunera
-            <br />
-            Ilo, Moquegua
-          </p>
-          <button className="nav-link" onClick={logout}>
-            <LogOut size={21} />
-            Cerrar sesión
-          </button>
-        </div>
-      </aside>
       <div className="workspace-main">
         <header className="topbar">
-          <div className="desktop-only muted">Cuaderno de diagnóstico del olivar</div>
-          <div className="mobile-only">
-            <Brand />
-          </div>
+          <Brand />
           <div className="actions">
             <NotificationBell />
             <div className="desktop-only actions">
@@ -151,6 +141,10 @@ export default function AppShell({ children }) {
               <Plus size={20} />
               Nuevo análisis
             </Link>
+            <Button variant="secondary" className="desktop-only" onClick={logout}>
+              <LogOut size={20} />
+              Salir
+            </Button>
             <button
               className="btn btn-secondary btn-icon mobile-only"
               aria-label="Abrir menú"
@@ -160,6 +154,9 @@ export default function AppShell({ children }) {
             </button>
           </div>
         </header>
+        <nav className="familiar-nav desktop-only" aria-label="Navegación principal">
+          {nav(links)}
+        </nav>
         {error && (
           <div className="page">
             <Notice type="error">{error}</Notice>

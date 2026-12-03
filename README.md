@@ -20,7 +20,7 @@ Node.js 22.12 o superior; CI usa Node 24.
 ```bash
 git clone https://github.com/RiveraAugusto/OlivoScan.git
 cd OlivoScan
-git switch codex/primera-etapa-olivoscan
+git switch main
 npm ci
 cp .env.example .env.local
 # Completar las credenciales y preparar la base según la guía de migración.
@@ -59,3 +59,11 @@ Las pruebas de interfaz usan respuestas simuladas, mientras que las reglas de ac
 - [Alcance y arquitectura](docs/primera-etapa.md)
 - [Matriz de aceptación](docs/aceptacion-primera-etapa.md)
 - [Migración y puesta en revisión](docs/migracion-primera-etapa.md)
+
+## Interfaz familiar y ejemplos
+
+El resultado vuelve a mostrar fotografía y diagnóstico lado a lado en escritorio y en una sola columna en móvil. Se conserva la separación entre IA, agricultor y revisión profesional, con imágenes privadas y enlaces revocables.
+
+La ruta `/ejemplos` es una guía pública con datos ficticios y las cinco imágenes ilustrativas existentes. No consulta a Gemini ni crea diagnósticos en la base de datos. El catálogo muestra `imagen_referencia_url` y permite seleccionar una referencia local al editar fichas con los permisos vigentes.
+
+Ver [el alcance de esta actualización](docs/interfaz-familiar.md).

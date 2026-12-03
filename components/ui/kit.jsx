@@ -2,9 +2,17 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { AlertCircle, CheckCircle2, Info, Leaf, LoaderCircle, X } from 'lucide-react'
-export function Button({ children, variant = 'primary', className = '', ...props }) {
+export function Button({ children, variant = 'primary', className = '', onClick, ...props }) {
   return (
-    <button className={'btn btn-' + variant + ' ' + className} {...props}>
+    <button
+      className={'btn btn-' + variant + ' ' + className}
+      {...props}
+      onClick={(event) => {
+        // Safari does not focus a button on pointer activation. Preserve the dialog return target.
+        event.currentTarget.focus()
+        onClick?.(event)
+      }}
+    >
       {children}
     </button>
   )
@@ -57,9 +65,11 @@ export function Empty({ title = 'Todavía no hay registros', children, action })
 }
 export function Modal({ open, onClose, title, children }) {
   const ref = useRef(null)
+  const returnFocus = useRef(null)
   useEffect(() => {
     const dialog = ref.current
     if (open && !dialog.open) {
+      returnFocus.current = document.activeElement
       dialog.showModal()
       dialog
         .querySelector(
@@ -67,7 +77,10 @@ export function Modal({ open, onClose, title, children }) {
         )
         ?.focus()
     }
-    if (!open && dialog.open) dialog.close()
+    if (!open && dialog.open) {
+      dialog.close()
+      if (returnFocus.current?.isConnected) returnFocus.current.focus()
+    }
   }, [open])
   return (
     <dialog ref={ref} className="dialog" aria-label={title} onCancel={onClose} onClose={onClose}>

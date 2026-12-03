@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Local object URLs preserve private image access and avoid the public optimizer. */
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { Camera, Upload, ScanLine } from 'lucide-react'
 import { api } from '@/lib/client-api'
 import { preparePhoto } from '@/lib/client-images'
@@ -59,89 +60,101 @@ export default function AnalysisForm({ initialParcela = '', initialOlivo = '', o
   }
   return (
     <form className="stack" onSubmit={submit} aria-busy={busy || preparing}>
-      <div className="panel stack">
-        <h2>1. Ubicación de la muestra</h2>
-        <SelectorParcela
-          parcela={parcela}
-          olivo={olivo}
-          onChange={(p, o) => {
-            setParcela(p)
-            setOlivo(o)
-          }}
-          disabled={busy}
-        />
+      <div className="analysis-intro">
+        <ScanLine size={28} aria-hidden="true" />
+        <div>
+          <h2>Analice una imagen de su olivo</h2>
+          <p>Seleccione la parcela, tome o cargue una fotografía y consulte el resultado.</p>
+        </div>
+        <Link className="btn btn-secondary" href="/ejemplos">
+          Ver ejemplos
+        </Link>
       </div>
-      <div className="panel stack">
-        <div className="actions">
-          <Camera size={26} />
-          <h2>2. Fotografía del síntoma</h2>
+      <div className="analysis-form-layout">
+        <div className="panel stack">
+          <h2>1. Ubicación de la muestra</h2>
+          <SelectorParcela
+            parcela={parcela}
+            olivo={olivo}
+            onChange={(p, o) => {
+              setParcela(p)
+              setOlivo(o)
+            }}
+            disabled={busy}
+          />
         </div>
-        <p className="muted">
-          Busque luz natural uniforme, evite sombras y enfoque una hoja, fruto o rama de olivo.
-          Incluya el síntoma completo y revise el detalle.
-        </p>
-        <div className="form-grid">
-          <label className="upload-target">
+        <div className="panel stack">
+          <div className="actions">
             <Camera size={26} />
-            Tomar una foto
-            <input
-              aria-label="Tomar una foto"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              capture="environment"
-              disabled={busy || preparing}
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                e.target.value = ''
-                select(file)
-              }}
-            />
-          </label>
-          <label className="upload-target">
-            <Upload size={26} />
-            Elegir de la galería
-            <input
-              aria-label="Elegir de la galería"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy || preparing}
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                e.target.value = ''
-                select(file)
-              }}
-            />
-          </label>
-        </div>
-        <p className="muted">
-          JPEG, PNG o WebP · Máximo 10 MiB y 24 megapíxeles. Preparamos una copia sin metadatos EXIF
-          y con proporciones conservadas.
-        </p>
-        {preparing && <Notice>Preparando y comprobando la fotografía…</Notice>}
-        {photo && preview && (
-          <div className="stack">
-            <div className="preview-photo">
-              <img src={preview} alt="Vista previa de la muestra que se enviará a analizar" />
-            </div>
-            <p>
-              {photo.originalWidth} × {photo.originalHeight} originales → {photo.width} ×{' '}
-              {photo.height} píxeles preparados · {(photo.file.size / 1024 / 1024).toFixed(2)} MiB
-              preparados de {(photo.originalSize / 1024 / 1024).toFixed(2)} MiB
-            </p>
-            {photo.warning && <Notice>{photo.warning}</Notice>}
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy}
-              onClick={() => {
-                sequence.current++
-                setPhoto(null)
-              }}
-            >
-              Quitar fotografía
-            </Button>
+            <h2>2. Fotografía del síntoma</h2>
           </div>
-        )}
+          <p className="muted">
+            Busque luz natural uniforme, evite sombras y enfoque una hoja, fruto o rama de olivo.
+            Incluya el síntoma completo y revise el detalle.
+          </p>
+          <div className="form-grid">
+            <label className="upload-target">
+              <Camera size={26} />
+              Tomar una foto
+              <input
+                aria-label="Tomar una foto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                disabled={busy || preparing}
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  select(file)
+                }}
+              />
+            </label>
+            <label className="upload-target">
+              <Upload size={26} />
+              Elegir de la galería
+              <input
+                aria-label="Elegir de la galería"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={busy || preparing}
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  select(file)
+                }}
+              />
+            </label>
+          </div>
+          <p className="muted">
+            JPEG, PNG o WebP · Máximo 10 MiB y 24 megapíxeles. Preparamos una copia sin metadatos
+            EXIF y con proporciones conservadas.
+          </p>
+          {preparing && <Notice>Preparando y comprobando la fotografía…</Notice>}
+          {photo && preview && (
+            <div className="stack">
+              <div className="preview-photo">
+                <img src={preview} alt="Vista previa de la muestra que se enviará a analizar" />
+              </div>
+              <p>
+                {photo.originalWidth} × {photo.originalHeight} originales → {photo.width} ×{' '}
+                {photo.height} píxeles preparados · {(photo.file.size / 1024 / 1024).toFixed(2)} MiB
+                preparados de {(photo.originalSize / 1024 / 1024).toFixed(2)} MiB
+              </p>
+              {photo.warning && <Notice>{photo.warning}</Notice>}
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={busy}
+                onClick={() => {
+                  sequence.current++
+                  setPhoto(null)
+                }}
+              >
+                Quitar fotografía
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
       {error && (
         <Notice type="error">

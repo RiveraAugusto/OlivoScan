@@ -746,3 +746,216 @@ legend {
     font-size: 12px;
   }
 }
+
+/* Familiar presentation over the current authorized workflows. */
+.workspace {
+  display: block;
+}
+.topbar {
+  max-width: 1440px;
+  margin: auto;
+  background: white;
+}
+.familiar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 12px 32px;
+  border-bottom: 1px solid #dce5d0;
+  background: white;
+}
+.familiar-nav .nav-link {
+  margin: 0;
+}
+.diagnosis-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.diagnosis-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.diagnosis-visual:empty {
+  display: none;
+}
+.diagnosis-summary {
+  border-top: 4px solid #606c38;
+  gap: 24px;
+}
+.diagnosis-summary .kicker,
+.metric-heading,
+.severity-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.diagnosis-summary h2 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+.diagnosis-summary .actions {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8eddf;
+}
+.diagnosis-detail {
+  background: #f5f7f0;
+  border: 1px solid #e8eddf;
+  border-radius: 12px;
+  padding: 16px;
+}
+.diagnosis-detail h3 {
+  margin-bottom: 10px;
+}
+.diagnosis-confidence {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.confidence-value {
+  color: #304223;
+  font-size: 1.8rem;
+}
+progress {
+  width: 100%;
+  height: 14px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e8eddf;
+  accent-color: #496131;
+}
+progress::-webkit-progress-bar {
+  background: #e8eddf;
+  border-radius: 999px;
+}
+progress::-webkit-progress-value {
+  background: #496131;
+  border-radius: 999px;
+}
+progress::-moz-progress-bar {
+  background: #496131;
+}
+.recommendation-content h3 {
+  border-left: 4px solid #606c38;
+  padding-left: 12px;
+  margin-top: 8px;
+}
+.recommendation-content ul {
+  list-style: disc;
+  padding-left: 24px;
+}
+.recommendation-content li + li {
+  margin-top: 8px;
+}
+.image-processing-detail {
+  color: #526246;
+}
+.analysis-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #cfdbc1;
+  background: #e8eddf;
+  border-radius: 16px;
+}
+.analysis-intro > div {
+  flex: 1;
+  min-width: min(100%, 240px);
+}
+.analysis-intro svg {
+  flex-shrink: 0;
+}
+.analysis-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 24px;
+  align-items: start;
+}
+.catalog-figure {
+  margin: 0;
+  min-width: 0;
+}
+.catalog-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #f5f7f0;
+  border-radius: 12px;
+}
+.catalog-figure figcaption {
+  font-size: 0.875rem;
+  color: #526246;
+  padding-top: 8px;
+}
+.catalog-card {
+  align-content: start;
+}
+.reference-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px;
+}
+.examples-page {
+  max-width: 1200px;
+}
+@media (max-width: 1023px) {
+  .familiar-nav {
+    display: none;
+  }
+}
+@media (max-width: 799px) {
+  .diagnosis-overview,
+  .analysis-form-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .diagnosis-visual .result-photo {
+    height: auto;
+    min-height: 240px;
+    max-height: 420px;
+    aspect-ratio: 1 / 1;
+  }
+  .diagnosis-visual .result-photo .private-photo {
+    max-height: 396px;
+  }
+}
+@media (max-width: 599px) {
+  .topbar .brand {
+    font-size: 21px;
+    gap: 8px;
+  }
+  .topbar .actions {
+    gap: 8px;
+  }
+  .analysis-intro {
+    padding: 16px;
+  }
+  .page-header .actions {
+    width: 100%;
+  }
+  .page-header .actions .btn {
+    flex: 1;
+  }
+}
+
+.diagnosis-context {
+  container-type: inline-size;
+}
+@container (max-width: 720px) {
+  .diagnosis-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+select {
+  appearance: none;
+  min-height: 48px;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23304223' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+}

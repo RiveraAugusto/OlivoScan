@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { endpoint, json, result, HttpError } from '@/lib/server/http'
+import { catalogImage } from '@/lib/catalog-images'
 import { uuid } from '@/lib/contracts'
 const text = z.string().trim().min(1).max(8000)
 const ficha = z
@@ -14,10 +15,7 @@ const ficha = z
     imagen_referencia_url: z
       .string()
       .max(500)
-      .refine(
-        (v) => !v || /^\/images\/[a-zA-Z0-9_.-]+$/.test(v),
-        'Use una imagen de referencia del catálogo local.',
-      )
+      .refine((v) => !v || !!catalogImage(v), 'Use una imagen de referencia del catálogo local.')
       .nullable()
       .default(null),
   })
