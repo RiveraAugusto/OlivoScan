@@ -68,7 +68,7 @@ test('historial recupera la tarjeta desplegable original y añade la parcela sin
   expect((await download).suggestedFilename()).toMatch(/OlivoScan_muestra_.*\.pdf/)
   await expect(card.getByRole('button', { name: 'Compartir muestra', exact: true })).toBeVisible()
   const screenshot = testInfo.outputPath('historial-restaurado-movil.png')
-  await card.screenshot({ path: screenshot })
+  await card.screenshot({ path: screenshot, style: '.bottom-nav { visibility: hidden; }' })
   await testInfo.attach('historial-restaurado-movil', {
     path: screenshot,
     contentType: 'image/png',
@@ -135,8 +135,12 @@ test('cada plaga recupera su calendario de doce meses y las pestañas de tratami
   await expect(calendar.locator('.is-marked')).toHaveCount(3)
   await expect(calendar.locator('.is-current')).toHaveText('Dic')
   await expect(card.getByRole('button', { name: 'Editar ficha', exact: true })).toHaveCount(0)
+  const treatmentTab = card.getByRole('tab', { name: 'Tratamiento', exact: true })
+  expect(await treatmentTab.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+    true,
+  )
   const screenshot = testInfo.outputPath('calendario-plaga-movil.png')
-  await card.screenshot({ path: screenshot })
+  await card.screenshot({ path: screenshot, style: '.bottom-nav { visibility: hidden; }' })
   await testInfo.attach('calendario-plaga-movil', { path: screenshot, contentType: 'image/png' })
   await card.getByRole('tab', { name: 'General', exact: true }).focus()
   await page.keyboard.press('ArrowRight')

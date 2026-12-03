@@ -1249,6 +1249,17 @@ select {
   font-size: 0.8rem;
 }
 @media (max-width: 599px) {
+  .pest-tabs {
+    grid-template-columns: 0.85fr 1.2fr 1.1fr;
+  }
+  .pest-tabs button {
+    font-size: 0.8rem;
+    padding-inline: 3px;
+    overflow-wrap: normal;
+  }
+  .pest-tabs button:last-child {
+    white-space: nowrap;
+  }
   .history-analysis-header {
     padding: 20px 16px 16px;
     gap: 12px;
