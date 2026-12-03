@@ -1,6 +1,6 @@
 # Arranque local de OlivoScan
 
-La rama de trabajo es `codex/primera-etapa-olivoscan`. No se necesita hacer merge para ejecutarla.
+El lanzador compila la rama local que esté seleccionada. No se necesita hacer merge para ejecutarla.
 
 ## Un comando para iniciar
 
@@ -40,6 +40,8 @@ Si falta el esquema, seguir [la guía de migración](migracion-primera-etapa.md)
 
 ## Vista de interfaz
 
+En macOS, abrir `Revisar-Interfaz-OlivoScan.command` con doble clic para revisar la interfaz de la rama actual en el puerto 3001. Abre una Terminal que debe permanecer abierta; Ctrl+C detiene la aplicación. Utiliza los servicios reales configurados y no crea datos de prueba.
+
 ```bash
 npm run launch -- --interface-only
 ```
@@ -53,6 +55,17 @@ El estado de carga de perfiles permite volver a intentar después de un error de
 Si las comprobaciones terminan por tiempo de espera del proxy, primero hay que restablecer el acceso de red a Supabase, `api.cloudinary.com` y `generativelanguage.googleapis.com`. Ese fallo no permite concluir que las credenciales sean inválidas. La presencia de `.env.local` por sí sola no valida los proveedores.
 
 El diagnóstico distingue errores DNS y tiempos de espera de las respuestas de los proveedores. Si indica que no pudo resolver el servidor, las credenciales siguen sin validar: comprobar la conexión y la resolución DNS antes de cambiarlas.
+
+## ERR_CONNECTION_REFUSED en 127.0.0.1
+
+Este mensaje significa que no hay un servidor aceptando la conexión en el puerto de la dirección abierta. Antes de cambiar contraseñas o configurar la base de datos:
+
+1. Abrir `Revisar-Interfaz-OlivoScan.command` desde Finder o ejecutar `npm run launch -- --interface-only --port 3001` en la Terminal del Mac, dentro del proyecto.
+2. Esperar el mensaje `OlivoScan listo: http://127.0.0.1:3001` y abrir exactamente esa dirección.
+3. Mantener esa Terminal abierta mientras se revisa la aplicación. Cerrar el proceso deja de servir la página.
+4. Si aparece «El puerto solicitado ya está ocupado», comprobar qué aplicación está usando el puerto antes de detenerla. También se puede ejecutar el lanzador sin `--port` para que elija uno libre; utilizar la dirección que imprima.
+
+En la revisión del 3 de diciembre de 2026, el proceso administrado por el chat se cerró al intentar acceder al dominio configurado de Supabase: su política de red bloqueó esa conexión. El puerto 3001 quedó sin proceso. Es una restricción de esa ejecución, no evidencia de una contraseña incorrecta ni de pérdida de datos. Para usar los proveedores reales, el usuario debe iniciar el lanzador desde su propia Terminal o autorizar esos dominios en el entorno que ejecute el servidor. Reiniciarlo repetidamente dentro de la misma ejecución restringida no resuelve esa causa.
 
 ## Revisión y conservación
 

@@ -1,10 +1,8 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
 import { useResource } from '@/hooks/useResource'
-import PrivateImage from '@/components/ui/PrivateImage'
-import { estadoRevision } from '@/lib/contracts'
-import { Button, Notice, Loading, Empty, StatusTag, fecha } from '@/components/ui/kit'
+import HistoryAnalysisCard from './HistoryAnalysisCard'
+import { Button, Notice, Loading, Empty } from '@/components/ui/kit'
 export default function HistoryBrowser({ onSelect, selected = [], multiple = false }) {
   const [filter, setFilter] = useState({}),
     [page, setPage] = useState(1)
@@ -150,46 +148,19 @@ export default function HistoryBrowser({ onSelect, selected = [], multiple = fal
             {resource.total} muestras coinciden · Página {page} de{' '}
             {Math.max(1, Math.ceil(resource.total / 12))}
           </p>
-          <div className="grid-cards">
+          <div className="history-analysis-list">
             {resource.data.map((a) => (
-              <article key={a.id} className="panel history-card stack">
-                <div className="history-photo">
-                  <PrivateImage src={a.imagen_url} alt="Muestra de olivo del historial" />
-                </div>
-                <div className="actions">
-                  <StatusTag state={a.estado_diagnostico} />
-                  <StatusTag state={a.severidad} />
-                </div>
-                <h2>
-                  {a.plaga_detectada === 'Hoja Sana' ? 'Sin signos visibles' : a.plaga_detectada}
-                </h2>
-                <p>
-                  {a.parcela
-                    ? a.parcela.codigo + ' · ' + a.parcela.nombre
-                    : 'Histórico sin parcela'}
-                  {a.olivo ? ' · Olivo ' + a.olivo.codigo : ' · Olivo no identificado'}
-                </p>
-                <p className="muted">{fecha(a.creado_en)}</p>
-                <StatusTag state={estadoRevision(a)} />
-                <div className="actions">
-                  <Link className="btn btn-secondary" href={'/analisis/' + a.id}>
-                    Ver muestra
-                  </Link>
-                  {onSelect && (
-                    <Button
-                      variant={selected.includes(a.id) ? 'primary' : 'secondary'}
-                      onClick={() => onSelect(a)}
-                      aria-pressed={selected.includes(a.id)}
-                    >
-                      {selected.includes(a.id)
-                        ? 'Quitar selección'
-                        : multiple
-                          ? 'Añadir a comparación'
-                          : 'Elegir como referencia'}
-                    </Button>
-                  )}
-                </div>
-              </article>
+              <HistoryAnalysisCard
+                key={a.id}
+                analysis={a}
+                selected={selected.includes(a.id)}
+                onSelect={onSelect}
+                multiple={multiple}
+                onRetired={() => {
+                  if (selected.includes(a.id)) onSelect?.(a)
+                  resource.reload()
+                }}
+              />
             ))}
           </div>
           <div className="actions">

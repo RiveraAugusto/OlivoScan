@@ -1,6 +1,6 @@
 'use client'
 import { Activity, ShieldAlert, Leaf } from 'lucide-react'
-import RecommendationContent from './RecommendationContent'
+import AnalysisDetails from './AnalysisDetails'
 import CatalogImage from '@/components/ui/CatalogImage'
 import PrivateImage from '@/components/ui/PrivateImage'
 import { Notice, StatusTag, fecha } from '@/components/ui/kit'
@@ -123,10 +123,6 @@ export default function ResultContent({
                 otra fotografía o solicite revisión agronómica.
               </Notice>
             )}
-            <div className="diagnosis-detail">
-              <h3>Detalle y síntomas del diagnóstico</h3>
-              <p className="prewrap">{a.descripcion}</p>
-            </div>
             {a.estado_diagnostico !== 'no_reconocido' && (
               <div className="diagnosis-confidence">
                 <div className="metric-heading">
@@ -158,6 +154,9 @@ export default function ResultContent({
           </section>
         )}
       </div>
+      <div className="panel">
+        <AnalysisDetails analysis={a} shared={shared} />
+      </div>
       {!shared && a.procesamiento_imagen?.width && (
         <details className="image-processing-detail">
           <summary>Información técnica de la fotografía</summary>
@@ -170,30 +169,6 @@ export default function ResultContent({
         </details>
       )}
       {a.advertencias_imagen?.length > 0 && <Notice>{a.advertencias_imagen.join(' ')}</Notice>}
-      {a.recomendacion !== undefined && (
-        <section className="panel stack">
-          <h2>Orientaciones preliminares</h2>
-          <RecommendationContent text={a.recomendacion} />
-          <p className="muted">
-            Consulte con un especialista antes de aplicar productos o tratamientos.
-          </p>
-        </section>
-      )}
-      {a.notas !== undefined && (shared || a.notas || a.plaga_corregida) && (
-        <section className="panel stack">
-          <h2>Observaciones del agricultor</h2>
-          {a.notas && <p className="prewrap">{a.notas}</p>}
-          {a.plaga_corregida && (
-            <p>
-              <strong>Corrección comunicada por el agricultor:</strong> {a.plaga_corregida}
-            </p>
-          )}
-          <p className="muted">
-            Estas observaciones no modifican el diagnóstico de IA ni constituyen una revisión
-            profesional.
-          </p>
-        </section>
-      )}
       {(!shared || a.revisiones !== undefined) && (
         <section className="panel stack">
           <div className="kicker">AUTORÍA Y TRAZABILIDAD</div>
